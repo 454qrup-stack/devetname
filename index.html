@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rəqəmsal Gələcək – Dəvətnamə</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-dark: #0a1f44;
+    --blue-mid: #1565c0;
+    --blue-bright: #1e88e5;
+    --blue-light: #42a5f5;
+    --accent: #00e5ff;
+    --white: #ffffff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--blue-dark); color:var(--white); min-height:100vh; }
+
+  /* ===== ADMIN ===== */
+  #adminPage {
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; padding:40px 20px;
+    background:linear-gradient(135deg,#0a1f44 0%,#0d2b6b 50%,#0a1f44 100%);
+    position:relative; overflow:hidden;
+  }
+  #adminPage::before {
+    content:''; position:fixed; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 800px 500px at 20% 20%,rgba(21,101,192,.25) 0%,transparent 60%),
+      radial-gradient(ellipse 600px 400px at 80% 80%,rgba(0,229,255,.1) 0%,transparent 60%);
+  }
+  .circuits { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .cline {
+    position:absolute; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(0,229,255,.35),transparent);
+    animation:cflow 4s linear infinite; opacity:0;
+  }
+  @keyframes cflow {
+    0%{opacity:0;transform:translateX(-100%)}10%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translateX(100vw)}
+  }
+
+  .admin-header { text-align:center; margin-bottom:44px; position:relative; z-index:1; }
+  .admin-header h1 {
+    font-family:'Playfair Display',serif; font-size:clamp(28px,5vw,46px);
+    background:linear-gradient(135deg,#fff 0%,#42a5f5 50%,#00e5ff 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    line-height:1.2; margin-bottom:10px;
+  }
+  .admin-header p { color:rgba(255,255,255,.55); font-size:15px; font-weight:600; }
+  .badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(0,229,255,.1); border:1px solid rgba(0,229,255,.3);
+    border-radius:50px; padding:6px 18px; margin-bottom:18px;
+    font-size:12px; font-weight:800; color:var(--accent); letter-spacing:1px; text-transform:uppercase;
+  }
+
+  .card {
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    border-radius:24px; padding:36px; width:100%; max-width:680px;
+    backdrop-filter:blur(20px); position:relative; z-index:1;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+  }
+
+  .sec-title {
+    font-size:17px; font-weight:800; color:var(--accent);
+    margin-bottom:18px; display:flex; align-items:center; gap:8px;
+  }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .row1 { margin-bottom:14px; }
+  .fg { display:flex; flex-direction:column; gap:5px; }
+  label { font-size:12px; font-weight:700; color:rgba(255,255,255,.65); letter-spacing:.5px; }
+  input {
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.15);
+    border-radius:12px; padding:11px 15px; color:var(--white);
+    font-family:'Nunito',sans-serif; font-size:14px; font-weight:600; outline:none; transition:all .3s;
+  }
+  input:focus { border-color:var(--accent); background:rgba(0,229,255,.05); box-shadow:0 0 0 3px rgba(0,229,255,.1); }
+  input::placeholder { color:rgba(255,255,255,.3); }
+
+  .btn-primary {
+    width:100%; padding:13px; margin-top:4px;
+    background:linear-gradient(135deg,var(--blue-mid),var(--blue-bright));
+    border:none; border-radius:12px; color:#fff;
+    font-family:'Nunito',sans-serif; font-size:15px; font-weight:800;
+    cursor:pointer; transition:all .3s; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(21,101,192,.5); }
+
+  .divider { height:1px; background:rgba(255,255,255,.1); margin:26px 0; }
+
+  .list { display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto; padding-right:4px; }
+  .list::-webkit-scrollbar { width:4px; }
+  .list::-webkit-scrollbar-thumb { background:rgba(255,255,255,.2); border-radius:4px; }
+
+  .titem {
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    border-radius:14px; padding:14px 16px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; transition:all .3s;
+  }
+  .titem:hover { border-color:rgba(0,229,255,.3); background:rgba(0,229,255,.05); }
+  .tinfo h3 { font-size:15px; font-weight:800; }
+  .tinfo p { font-size:12px; color:rgba(255,255,255,.5); margin-top:2px; font-weight:600; }
+  .tactions { display:flex; gap:7px; flex-shrink:0; flex-wrap:wrap; }
+
+  .btn-copy {
+    background:linear-gradient(135deg,var(--accent),var(--blue-light));
+    border:none; border-radius:10px; padding:8px 14px;
+    color:var(--blue-dark); font-family:'Nunito',sans-serif;
+    font-size:12px; font-weight:800; cursor:pointer; transition:all .2s; white-space:nowrap;
+  }
+  .btn-copy:hover { transform:scale(1.05); }
+  .btn-open {
+    background:linear-gradient(135deg,#1565c0,#1e88e5);
+    border:none; border-radius:10px; padding:8px 12px;
+    color:#fff; font-size:12px; font-weight:800; cursor:pointer; transition:all .2s;
+  }
+  .btn-del {
+    background:rgba(255,80,80,.15); border:1px solid rgba(255,80,80,.3);
+    border-radius:10px; padding:8px 10px; color:#ff6b6b; font-size:13px; cursor:pointer; transition:all .2s;
+  }
+  .btn-del:hover { background:rgba(255,80,80,.25); }
+
+  .empty { text-align:center; padding:28px; color:rgba(255,255,255,.3); font-size:14px; }
+  .empty .ei { font-size:36px; margin-bottom:10px; }
+
+  /* ===== INVITATION ===== */
+  #invPage {
+    display:none; min-height:100vh;
+    background:linear-gradient(160deg,#0a1f44 0%,#0d2b6b 40%,#0a1f44 100%);
+    overflow:hidden; position:relative;
+  }
+  #pCanvas { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .orb {
+    position:fixed; border-radius:50%; filter:blur(80px);
+    pointer-events:none; animation:ofloat 8s ease-in-out infinite;
+  }
+  .o1 { width:400px; height:400px; background:radial-gradient(circle,rgba(0,229,255,.12) 0%,transparent 70%); top:-100px; right:-100px; }
+  .o2 { width:300px; height:300px; background:radial-gradient(circle,rgba(21,101,192,.2) 0%,transparent 70%); bottom:-80px; left:-80px; animation-delay:3s; }
+  @keyframes ofloat { 0%,100%{transform:translate(0,0)} 50%{transform:translate(20px,-20px)} }
+
+  .inv-wrap {
+    position:relative; z-index:1; min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:30px 20px;
+  }
+  .inv-card {
+    background:linear-gradient(160deg,rgba(21,101,192,.15) 0%,rgba(13,43,107,.3) 100%);
+    border:1px solid rgba(255,255,255,.15); border-radius:32px; padding:50px 42px;
+    max-width:520px; width:100%; backdrop-filter:blur(30px); text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.05) inset;
+    opacity:0; transform:translateY(60px) scale(.95);
+    animation:cardIn 1s cubic-bezier(.34,1.56,.64,1) .4s forwards;
+  }
+  @keyframes cardIn { to{opacity:1;transform:translateY(0) scale(1)} }
+
+  .inv-badge2 {
+    display:inline-flex; align-items:center; gap:7px;
+    background:rgba(0,229,255,.12); border:1px solid rgba(0,229,255,.35);
+    border-radius:50px; padding:5px 16px; font-size:10px; font-weight:800;
+    color:var(--accent); letter-spacing:2px; text-transform:uppercase; margin-bottom:22px;
+    opacity:0; animation:fup .8s ease .9s forwards;
+  }
+  .inv-greet { font-size:13px; font-weight:700; color:rgba(255,255,255,.55); letter-spacing:1px; text-transform:uppercase; margin-bottom:8px; opacity:0; animation:fup .8s ease 1.05s forwards; }
+  .inv-name {
+    font-family:'Playfair Display',serif; font-size:clamp(28px,6vw,44px); font-weight:900;
+    background:linear-gradient(135deg,#fff 0%,#42a5f5 60%,#00e5ff 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    line-height:1.15; margin-bottom:4px; opacity:0; animation:fup .8s ease 1.2s forwards;
+  }
+  .inv-sub { font-size:13px; color:rgba(255,255,255,.5); font-weight:600; margin-bottom:26px; opacity:0; animation:fup .8s ease 1.35s forwards; }
+
+  .inv-event { margin-bottom:26px; opacity:0; animation:fup .8s ease 1.5s forwards; }
+  .inv-elabel { font-size:11px; color:rgba(255,255,255,.4); font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; }
+  .inv-ename { font-family:'Playfair Display',serif; font-size:clamp(20px,4vw,28px); font-weight:700; color:var(--accent); }
+  .inv-esub { font-style:italic; font-size:13px; color:rgba(255,255,255,.5); margin-top:3px; }
+
+  .inv-msg { font-size:14px; line-height:1.75; color:rgba(255,255,255,.72); font-weight:600; margin-bottom:28px; opacity:0; animation:fup .8s ease 1.65s forwards; }
+
+  .inv-details { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:26px; opacity:0; animation:fup .8s ease 1.8s forwards; }
+  .inv-dbox {
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+    border-radius:14px; padding:14px 8px; transition:all .3s;
+  }
+  .inv-dbox:hover { background:rgba(0,229,255,.08); border-color:rgba(0,229,255,.3); transform:translateY(-3px); }
+  .inv-dicon { font-size:22px; margin-bottom:7px; }
+  .inv-dlabel { font-size:9px; font-weight:800; color:var(--accent); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:5px; }
+  .inv-dval { font-size:13px; font-weight:800; color:var(--white); line-height:1.3; }
+
+  .inv-features { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:28px; opacity:0; animation:fup .8s ease 1.95s forwards; }
+  .inv-feat {
+    display:flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+    border-radius:10px; padding:9px 12px; font-size:11px; font-weight:700; color:rgba(255,255,255,.7);
+  }
+  .fdot { width:7px; height:7px; border-radius:50%; background:var(--accent); flex-shrink:0; box-shadow:0 0 8px var(--accent); }
+
+  .inv-footer { opacity:0; animation:fup .8s ease 2.1s forwards; }
+  .inv-ftext { font-family:'Playfair Display',serif; font-style:italic; font-size:15px; color:rgba(255,255,255,.6); margin-bottom:5px; }
+  .inv-forg { font-size:11px; font-weight:700; color:var(--accent); letter-spacing:1px; }
+
+  @keyframes fup { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Toast */
+  .toast {
+    position:fixed; bottom:28px; left:50%;
+    transform:translateX(-50%) translateY(100px);
+    background:linear-gradient(135deg,#00c853,#00e676);
+    color:#003300; padding:12px 26px; border-radius:50px;
+    font-weight:800; font-size:14px; z-index:9999;
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+    box-shadow:0 8px 30px rgba(0,200,83,.4);
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  @media(max-width:480px){
+    .row2{grid-template-columns:1fr}
+    .inv-card{padding:32px 20px}
+    .inv-details{grid-template-columns:1fr}
+    .inv-features{grid-template-columns:1fr}
+    .titem{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<!-- ADMIN -->
+<div id="adminPage">
+  <div class="circuits" id="circuits"></div>
+  <div class="admin-header">
+    <div class="badge">⚡ Dəvətnamə Sistemi</div>
+    <h1>Rəqəmsal Gələcək</h1>
+    <p>Hər müəllim üçün fərdi animasiyonlu dəvətnamə yarat</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">✦ Tədbir Məlumatları</div>
+    <div class="row2">
+      <div class="fg"><label>📅 Tarix</label><input id="evDate" placeholder="məs: 20.05.2026"></div>
+      <div class="fg"><label>🕐 Saat</label><input id="evTime" placeholder="məs: 14:00"></div>
+    </div>
+    <div class="row1">
+      <div class="fg"><label>📍 Məkan</label><input id="evLoc" placeholder="məs: Şəhər Mədəniyyət Mərkəzi, 3-cü zal"></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sec-title">👨‍🏫 Müəllim Əlavə Et</div>
+    <div class="row2">
+      <div class="fg"><label>Ad Soyad</label><input id="tName" placeholder="məs: Aytən Hüseynova"></div>
+      <div class="fg"><label>Fənn / Vəzifə</label><input id="tSubject" placeholder="məs: Riyaziyyat müəllimi"></div>
+    </div>
+    <button class="btn-primary" onclick="addTeacher()">➕ Dəvətnamə Yarat</button>
+
+    <div class="divider"></div>
+    <div class="sec-title">📋 Yaradılmış Dəvətnamələr</div>
+    <div class="list" id="list">
+      <div class="empty"><div class="ei">📭</div><p>Hələ dəvətnamə yoxdur.<br>Yuxarıdan müəllim əlavə edin.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- INVITATION -->
+<div id="invPage">
+  <canvas id="pCanvas"></canvas>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="inv-wrap">
+    <div class="inv-card">
+      <div class="inv-badge2">✦ Rəsmi Dəvət</div>
+      <div class="inv-greet">Hörmətli</div>
+      <div class="inv-name" id="iName">—</div>
+      <div class="inv-sub" id="iSub">—</div>
+      <div class="inv-event">
+        <div class="inv-elabel">Sizi dəvət edirik</div>
+        <div class="inv-ename">Rəqəmsal Gələcək</div>
+        <div class="inv-esub">Birlikdə öyrənək, inkişaf edək, gələcəyi quraq!</div>
+      </div>
+      <div class="inv-msg">
+        Sizi biliklərin, innovasiyaların və ilhamverici ideyaların qovuşduğu
+        maraqlı tədbirimizə ürəkdən dəvət edirik. Bu xüsusi günü sizinlə
+        birlikdə keçirməyi səbirsizliklə gözləyirik!
+      </div>
+      <div class="inv-details">
+        <div class="inv-dbox"><div class="inv-dicon">📅</div><div class="inv-dlabel">Tarix</div><div class="inv-dval" id="iDate">—</div></div>
+        <div class="inv-dbox"><div class="inv-dicon">🕐</div><div class="inv-dlabel">Saat</div><div class="inv-dval" id="iTime">—</div></div>
+        <div class="inv-dbox"><div class="inv-dicon">📍</div><div class="inv-dlabel">Məkan</div><div class="inv-dval" id="iLoc">—</div></div>
+      </div>
+      <div class="inv-features">
+        <div class="inv-feat"><span class="fdot"></span>Yeni İdeyalar</div>
+        <div class="inv-feat"><span class="fdot"></span>Rəqəmsal Bacarıqlar</div>
+        <div class="inv-feat"><span class="fdot"></span>Təcrübə Paylaşımı</div>
+        <div class="inv-feat"><span class="fdot"></span>Gələcəyin Təhsili</div>
+      </div>
+      <div class="inv-footer">
+        <div class="inv-ftext">Gəlin, birlikdə daha güclü bir gələcək quraq! 💙</div>
+        <div class="inv-forg">Rəqəmsal Gələcək Komandası</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Bütün data yalnız yaddaşda saxlanır — localStorage yoxdur
+// Link göndəriləndə müəllim məlumatı base64 ilə URL-in içinə kodlanır
+
+let teachers = [];
+
+function encode(obj) {
+  try { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); } catch(e) { return ''; }
+}
+function decode(str) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch(e) { return null; }
+}
+function buildLink(t) {
+  return window.location.href.split('#')[0] + '#v=' + encode(t);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderCircuits();
+  const hash = window.location.hash;
+  if (hash.startsWith('#v=')) {
+    const data = decode(hash.slice(3));
+    if (data) { showInv(data); return; }
+  }
+  showAdmin();
+});
+
+function showAdmin() {
+  document.getElementById('adminPage').style.display = 'flex';
+  document.getElementById('invPage').style.display = 'none';
+  renderList();
+}
+
+function addTeacher() {
+  const name    = document.getElementById('tName').value.trim();
+  const subject = document.getElementById('tSubject').value.trim();
+  const date    = document.getElementById('evDate').value.trim();
+  const time    = document.getElementById('evTime').value.trim();
+  const loc     = document.getElementById('evLoc').value.trim();
+  if (!name) { showToast('❗ Müəllimin adını daxil edin!'); return; }
+  teachers.push({ name, subject: subject||'Müəllim', date, time, loc });
+  document.getElementById('tName').value = '';
+  document.getElementById('tSubject').value = '';
+  renderList();
+  showToast('✅ Dəvətnamə yaradıldı!');
+}
+
+function removeTeacher(i) {
+  if (!confirm('Bu dəvətnaməni silmək istəyirsiniz?')) return;
+  teachers.splice(i, 1);
+  renderList();
+}
+
+function copyLink(i) {
+  const link = buildLink(teachers[i]);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link)
+      .then(() => showToast('🔗 Link kopyalandı! WhatsApp-da göndərin.'))
+      .catch(() => fallbackCopy(link));
+  } else {
+    fallbackCopy(link);
+  }
+}
+
+function fallbackCopy(link) {
+  const ta = document.createElement('textarea');
+  ta.value = link; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast('🔗 Link kopyalandı!');
+}
+
+function openInv(i) {
+  showInv(teachers[i]);
+}
+
+function renderList() {
+  const el = document.getElementById('list');
+  if (!teachers.length) {
+    el.innerHTML = '<div class="empty"><div class="ei">📭</div><p>Hələ dəvətnamə yoxdur.<br>Yuxarıdan müəllim əlavə edin.</p></div>';
+    return;
+  }
+  el.innerHTML = teachers.map((t, i) => `
+    <div class="titem">
+      <div class="tinfo">
+        <h3>${t.name}</h3>
+        <p>${t.subject}${t.date?' · '+t.date:''}${t.time?' · '+t.time:''}</p>
+      </div>
+      <div class="tactions">
+        <button class="btn-copy" onclick="copyLink(${i})">🔗 Link</button>
+        <button class="btn-open" onclick="openInv(${i})">👁️ Bax</button>
+        <button class="btn-del" onclick="removeTeacher(${i})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function showInv(t) {
+  document.getElementById('adminPage').style.display = 'none';
+  document.getElementById('invPage').style.display = 'block';
+  document.getElementById('iName').textContent = t.name    || '—';
+  document.getElementById('iSub').textContent  = t.subject || '—';
+  document.getElementById('iDate').textContent = t.date    || '—';
+  document.getElementById('iTime').textContent = t.time    || '—';
+  document.getElementById('iLoc').textContent  = t.loc     || '—';
+  startParticles();
+}
+
+let raf = null;
+function startParticles() {
+  if (raf) { cancelAnimationFrame(raf); raf = null; }
+  const cv = document.getElementById('pCanvas');
+  const cx = cv.getContext('2d');
+  function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  const pts = Array.from({length:55}, () => ({
+    x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+    r: Math.random()*1.8+.4, dx:(Math.random()-.5)*.4,
+    dy:-Math.random()*.55-.15, op:Math.random()*.55+.2, ph:Math.random()*Math.PI*2
+  }));
+  function draw() {
+    cx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{
+      p.ph+=.02;
+      const a=p.op*(.6+.4*Math.sin(p.ph));
+      cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(0,229,255,${a})`; cx.fill();
+      const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+      g.addColorStop(0,`rgba(0,229,255,${a*.35})`); g.addColorStop(1,'transparent');
+      cx.beginPath(); cx.arc(p.x,p.y,p.r*4,0,Math.PI*2);
+      cx.fillStyle=g; cx.fill();
+      p.x+=p.dx; p.y+=p.dy;
+      if(p.y<-10){p.y=cv.height+10;p.x=Math.random()*cv.width;}
+      if(p.x<-10)p.x=cv.width+10;
+      if(p.x>cv.width+10)p.x=-10;
+    });
+    raf=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function renderCircuits() {
+  const c=document.getElementById('circuits');
+  for(let i=0;i<8;i++){
+    const l=document.createElement('div'); l.className='cline';
+    l.style.cssText=`top:${8+i*11}%;width:${180+Math.random()*280}px;animation-delay:${i*.65}s;animation-duration:${3+Math.random()*2.5}s;`;
+    c.appendChild(l);
+  }
+}
+
+function showToast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
